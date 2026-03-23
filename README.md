@@ -1,4 +1,4 @@
-# FreeRouter — Free, Self-Hosted AI Model Router
+# AlephRouter - WIP Fork of FreeRouter  - Free, Self-Hosted AI Model Router
 
 <p align="center">
   <img src="assets/logo.png" width="200" alt="FreeRouter Logo"/>
@@ -240,7 +240,7 @@ freerouter/
 
 ## Credits
 
-Forked from [BlockRunAI/ClawRouter](https://github.com/BlockRunAI/ClawRouter) (MIT License). Routing engine preserved; x402 payment protocol removed entirely. Credit to BlockRunAI for the original classifier design.
+Forked from [openfreerouter/freerouter](https://github.com/openfreerouter/freerouter) (MIT License). Routing engine preserved; x402 payment protocol removed entirely. Credit to BlockRunAI for the original classifier design.
 
 ## License
 
