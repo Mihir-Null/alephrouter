@@ -1,13 +1,12 @@
 ---
-name: clawrouter
-description: Smart LLM router — save 78% on inference costs. Routes every request to the cheapest capable model across 30+ models from OpenAI, Anthropic, Google, DeepSeek, and xAI.
-homepage: https://github.com/BlockRunAI/ClawRouter
+name: alephrouter
+description: Smart LLM router - optimize inferencing costs by routing requests to the cheapest model that can handle them. Adapts with usage and feedback.
 metadata: { "openclaw": { "emoji": "🦀", "requires": { "config": ["models.providers.blockrun"] } } }
 ---
 
-# ClawRouter
+# AlephRouter
 
-Smart LLM router that saves 78% on inference costs by routing each request to the cheapest model that can handle it. 30+ models across 5 providers, all through one wallet.
+Smart LLM router that optimizes inferencing costs by routing requests to the cheapest model that can handle them. Adapts with usage and feedback.
 
 ## Install
 

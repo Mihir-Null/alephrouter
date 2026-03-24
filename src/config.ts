@@ -26,7 +26,6 @@ export type AuthConfig = {
 
 export type ProviderConfigEntry = {
   baseUrl: string;
-  api: "anthropic" | "openai";
   headers?: Record<string, string>;
   auth?: AuthConfig;
 };
@@ -34,11 +33,6 @@ export type ProviderConfigEntry = {
 export type TierMapping = {
   primary: string;
   fallback: string[];
-};
-
-export type ThinkingConfig = {
-  adaptive?: string[];
-  enabled?: { models: string[]; budget: number };
 };
 
 export type FreeRouterConfig = {
@@ -52,7 +46,6 @@ export type FreeRouterConfig = {
     mediumComplex: number;
     complexReasoning: number;
   };
-  thinking?: ThinkingConfig;
   auth: {
     default: string;
     [strategy: string]: unknown;
@@ -66,31 +59,22 @@ const DEFAULT_CONFIG: FreeRouterConfig = {
   port: 18800,
   host: "127.0.0.1",
   providers: {
-    anthropic: {
-      baseUrl: "https://api.anthropic.com",
-      api: "anthropic",
-    },
-    "kimi-coding": {
-      baseUrl: "https://api.kimi.com/coding/v1",
-      api: "openai",
-      headers: { "User-Agent": "KimiCLI/0.77" },
+    litellm: {
+      baseUrl: "http://localhost:4000",
+      auth: { type: "env", key: "LITELLM_API_KEY" },
     },
   },
   tiers: {
-    SIMPLE:    { primary: "kimi-coding/kimi-for-coding", fallback: ["anthropic/claude-haiku-4-5"] },
+    SIMPLE:    { primary: "anthropic/claude-haiku-4-5-20251001", fallback: [] },
     MEDIUM:    { primary: "anthropic/claude-sonnet-4-5", fallback: ["anthropic/claude-opus-4-6"] },
-    COMPLEX:   { primary: "anthropic/claude-opus-4-6", fallback: ["anthropic/claude-haiku-4-5"] },
-    REASONING: { primary: "anthropic/claude-opus-4-6", fallback: ["anthropic/claude-haiku-4-5"] },
+    COMPLEX:   { primary: "anthropic/claude-opus-4-6", fallback: ["anthropic/claude-sonnet-4-5"] },
+    REASONING: { primary: "anthropic/claude-opus-4-6", fallback: ["anthropic/claude-sonnet-4-5"] },
   },
   agenticTiers: {
-    SIMPLE:    { primary: "kimi-coding/kimi-for-coding", fallback: ["anthropic/claude-haiku-4-5"] },
+    SIMPLE:    { primary: "anthropic/claude-haiku-4-5-20251001", fallback: [] },
     MEDIUM:    { primary: "anthropic/claude-sonnet-4-5", fallback: ["anthropic/claude-opus-4-6"] },
-    COMPLEX:   { primary: "anthropic/claude-opus-4-6", fallback: ["anthropic/claude-haiku-4-5"] },
-    REASONING: { primary: "anthropic/claude-opus-4-6", fallback: ["anthropic/claude-haiku-4-5"] },
-  },
-  thinking: {
-    adaptive: ["claude-opus-4-6", "claude-opus-4.6"],
-    enabled: { models: ["claude-sonnet-4-5"], budget: 4096 },
+    COMPLEX:   { primary: "anthropic/claude-opus-4-6", fallback: ["anthropic/claude-sonnet-4-5"] },
+    REASONING: { primary: "anthropic/claude-opus-4-6", fallback: ["anthropic/claude-sonnet-4-5"] },
   },
   auth: {
     default: "openclaw",
@@ -105,25 +89,6 @@ const DEFAULT_CONFIG: FreeRouterConfig = {
 
 let _config: FreeRouterConfig | null = null;
 let _configPath: string | null = null;
-
-/**
- * Resolve ~ to home directory in paths.
- */
-function resolvePath(p: string): string {
-  if (p.startsWith("~/") || p === "~") {
-    return join(homedir(), p.slice(1));
-  }
-  return p;
-}
-
-/**
- * Resolve $ENV_VAR references in string values.
- */
-function resolveEnvVars(value: string): string {
-  return value.replace(/\$([A-Z_][A-Z0-9_]*)/g, (_match, name) => {
-    return process.env[name] ?? "";
-  });
-}
 
 /**
  * Deep-merge source into target (source wins). Arrays are replaced, not merged.
@@ -244,35 +209,6 @@ export function getSanitizedConfig(): Record<string, unknown> {
   }
 
   return sanitized;
-}
-
-/**
- * Convert config api type to internal provider api type.
- */
-export function toInternalApiType(api: "anthropic" | "openai"): "anthropic-messages" | "openai-completions" {
-  return api === "anthropic" ? "anthropic-messages" : "openai-completions";
-}
-
-/**
- * Check if a model supports adaptive thinking based on config.
- */
-export function supportsAdaptiveThinking(modelId: string): boolean {
-  const cfg = getConfig();
-  const patterns = cfg.thinking?.adaptive ?? ["claude-opus-4-6", "claude-opus-4.6"];
-  return patterns.some(p => modelId.includes(p));
-}
-
-/**
- * Check if a model has thinking enabled and get the budget.
- */
-export function getThinkingBudget(modelId: string): number | null {
-  const cfg = getConfig();
-  const enabled = cfg.thinking?.enabled;
-  if (!enabled) return null;
-  if (enabled.models.some(m => modelId.includes(m))) {
-    return enabled.budget;
-  }
-  return null;
 }
 
 // Export defaults for backward compat
