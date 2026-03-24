@@ -139,8 +139,12 @@ async function forwardToLiteLLM(
   const timeoutMs = getTierTimeout(tier);
   const thinkingConfig = getThinkingConfig(tier, modelId);
 
+  // Strip provider prefix (e.g. "litellm/simple-tier" → "simple-tier")
+  // LiteLLM expects just the model group name, not the alephrouter provider prefix
+  const litellmModel = modelId.includes("/") ? modelId.split("/").slice(1).join("/") : modelId;
+
   const body: Record<string, unknown> = {
-    model: modelId,
+    model: litellmModel,
     messages: req.messages,
     stream,
   };
@@ -170,7 +174,7 @@ async function forwardToLiteLLM(
   }
 
   const url = `${litellmEntry.baseUrl}/v1/chat/completions`;
-  logger.info(`-> LiteLLM: ${modelId} (tier=${tier}, thinking=${thinkingConfig?.type ?? "off"}, stream=${stream}, tools=${req.tools?.length ?? 0}, timeout=${timeoutMs / 1000}s)`);
+  logger.info(`-> LiteLLM: ${litellmModel} (tier=${tier}, thinking=${thinkingConfig?.type ?? "off"}, stream=${stream}, tools=${req.tools?.length ?? 0}, timeout=${timeoutMs / 1000}s)`);
 
   const abortController = new AbortController();
   const timeoutId = setTimeout(() => abortController.abort(), timeoutMs);

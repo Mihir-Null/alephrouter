@@ -1,14 +1,37 @@
 {
-  "server": {
-    "port": 18800
+  "port": 18800,
+  "host": "127.0.0.1",
+
+  "providers": {
+    "litellm": {
+      "baseUrl": "http://localhost:4000",
+      "auth": {
+        "type": "env",
+        "key": "LITELLM_MASTER_KEY"
+      }
+    }
   },
-  "backend": {
-    "type": "litellm",
-    "baseUrl": "http://localhost:4000",
-    "apiKey": "sk-local"
-  },
-  "routing": {
-    "defaultTier": "MEDIUM",
-    "ambiguousDefaultTier": "MEDIUM"
+
+  "tiers": {
+    "HEARTBEAT": {
+      "primary": "litellm/heartbeat-tier",
+      "fallback": []
+    },
+    "SIMPLE": {
+      "primary": "litellm/simple-tier",
+      "fallback": []
+    },
+    "MEDIUM": {
+      "primary": "litellm/medium-tier",
+      "fallback": []
+    },
+    "COMPLEX": {
+      "primary": "litellm/complex-tier",
+      "fallback": []
+    },
+    "REASONING": {
+      "primary": "litellm/reasoning-tier",
+      "fallback": []
+    }
   }
 }
